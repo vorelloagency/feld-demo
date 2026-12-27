@@ -1,0 +1,58 @@
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 30;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 0.4rem + 2.4vw, 2.25rem);
+  height: 4rem;
+  white-space: nowrap;
+}
+
+/* Hasta 360 px, «Carrito (100)» también tiene que entrar. */
+@media (max-width: 22.5rem) {
+  .bar {
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding-inline-end: 0.75rem;
+    font-size: var(--text-small);
+  }
+
+  .bar svg {
+    height: 1.125rem;
+  }
+}
+
+/* Celular acostado: hay poco alto. */
+@media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
+  .bar {
+    height: 3rem;
+  }
+}
+
+/* En la Home acompaña el recorrido. Sin movimiento queda arriba de todo, quieto. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .floating {
+    position: fixed;
+    transition:
+      color 0.25s,
+      background-color 0.25s,
+      translate 0.35s var(--ease-out);
+  }
+
+  :global(html[data-header-tone="light"]) .floating {
+    color: var(--color-white);
+  }
+
+  :global(html[data-header-solid]) .floating {
+    background: var(--color-light);
+    color: var(--color-black);
+  }
+
+  :global(html[data-header-hidden]) .floating:not(:focus-within) {
+    translate: 0 -100%;
+  }
+}
