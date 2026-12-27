@@ -1,0 +1,79 @@
+/*
+ * Cada paso es un cuerpo que se desplaza y, debajo, una barra con el total y el
+ * botón. La barra no se encima al cuerpo: por eso no puede tapar un campo, ni
+ * siquiera con el teclado del celular abierto.
+ */
+
+.step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.body,
+.bar {
+  padding-inline: clamp(1.25rem, 5vw, 2rem); /* el margen del encabezado del diálogo */
+  scrollbar-gutter: stable; /* los importes de arriba y el total comparten el borde derecho */
+}
+
+.body {
+  position: relative; /* lo oculto con `sr-only` se desplaza acá adentro y no estira el diálogo */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 6rem 3rem; /* al enfocar un campo se ven su rótulo y su error */
+}
+
+.bar {
+  flex: none;
+  overflow: hidden;
+  padding-block: 1rem calc(1rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+}
+
+/*
+ * Celular apaisado o página muy ampliada: con el encabezado y la barra fijos
+ * quedarían dos renglones a la vista. Se desplaza todo junto.
+ */
+@media (max-height: 30rem) {
+  .step,
+  .body {
+    flex: none;
+  }
+
+  .body,
+  .bar {
+    overflow: visible;
+  }
+
+  /* Si quedara fijo, taparía lo que recibe el foco al volver atrás con el teclado. */
+  :global(dialog):has(.step) > :global(header) {
+    position: static;
+  }
+}
+
+.line {
+  --thumb: clamp(5rem, 23vw, 8rem);
+  display: grid;
+  grid-template-columns: var(--thumb) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.thumb {
+  /* Lo que mide un milímetro. Es igual en todos los renglones: el 38 se ve más grande que el 27. */
+  --mm: calc(var(--thumb) / 1040);
+  display: grid;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-light);
+
+  & img {
+    width: calc(var(--frame) * var(--mm));
+  }
+}
