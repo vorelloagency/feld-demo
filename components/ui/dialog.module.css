@@ -1,0 +1,117 @@
+/*
+ * La caja vale también mientras sale: ahí ya no es `:modal` ni `[open]`, y sin esto el
+ * navegador la soltaría al final de la página y le cambiaría el orden al contenido.
+ */
+.dialog {
+  position: fixed;
+  inset-block: 0;
+  z-index: 40; /* por encima de lo fijo en los navegadores que la sacan antes de la capa superior */
+  flex-direction: column;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
+.dialog[open] {
+  display: flex;
+}
+
+.side {
+  width: min(32rem, 100vw);
+  height: 100dvh;
+  margin: 0 0 0 auto;
+}
+
+.center {
+  width: min(36rem, 100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  border-radius: var(--radius-control);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem clamp(1.25rem, 5vw, 2rem);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-white);
+
+  & h1:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.close {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(0 0 0 / 0.08);
+  }
+}
+
+/*
+ * En el celular el panel tapa toda la página. Cuando Safari lo corre para dejar lugar al
+ * teclado, debajo se leería el texto de atrás: ahí se ve solo el color del panel.
+ */
+@media (max-width: 32rem) {
+  html:has(.side[open]) {
+    background: var(--color-white);
+    transition: background-color 0s 0.35s; /* recién cuando el panel terminó de entrar */
+
+    & body {
+      visibility: hidden;
+      transition: visibility 0s 0.35s;
+    }
+  }
+
+  .side {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog,
+  .dialog::backdrop {
+    transition:
+      opacity 0.2s,
+      translate 0.35s var(--ease-out),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+
+  .dialog:not([open]),
+  .dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+
+  .side:not([open]) {
+    translate: 2.5rem 0;
+  }
+
+  @starting-style {
+    .dialog[open],
+    .dialog[open]::backdrop {
+      opacity: 0;
+    }
+
+    .side[open] {
+      translate: 2.5rem 0;
+    }
+  }
+}

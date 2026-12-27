@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+/*
+ * Entorno neutro. La interfaz no tiene color: el color está solo en las
+ * pantallas y en el cable.
+ *
+ * `static` escribe todas las variables, también las que usan solo los módulos CSS.
+ */
+@theme inline static {
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff; /* paneles de lectura y compra */
+  --color-gray: #777; /* gris Feld, L* 50: solo la prueba de los grises y la pantalla */
+  --color-light: #ebebeb; /* fondo de página y de todo producto */
+  --color-soft: #525252; /* texto secundario, solo sobre claro */
+  --color-field: #6b6b6b; /* borde de campos y opciones sobre claro */
+  --color-line: rgb(0 0 0 / 0.2);
+
+  --font-sans: var(--font-plex), "Helvetica Neue", Arial, sans-serif;
+
+  --text-title-1: clamp(2.25rem, 1.55rem + 2.9vw, 4.25rem);
+  --text-title-1--line-height: 1.03;
+  --text-title-2: clamp(1.75rem, 1.4rem + 1.4vw, 2.625rem);
+  --text-title-2--line-height: 1.08;
+  --text-title-3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --text-title-3--line-height: 1.2;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-lead--line-height: 1.4;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.45;
+
+  --radius-control: 6px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Safari en iPhone deja ver la página detrás de su barra, más abajo de lo que mide `lvh`.
+ * Las escenas de la Home siguen hasta ahí. `-webkit-touch-callout` existe solo en iOS.
+ */
+:root {
+  --under-bar: 0rem;
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (max-aspect-ratio: 1/1) {
+    :root {
+      --under-bar: 6rem;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-light);
+    color: var(--color-black);
+    font-family: var(--font-sans);
+    text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    min-height: 100svh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  /* Anillo negro con separación blanca: se ve sobre cualquier fondo. */
+  :focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-white);
+  }
+
+  /* La página no se desplaza detrás de un diálogo abierto. */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(0 0 0 / 0.55);
+  }
+}
+
+/*
+ * El paso de una página a otra. Solo se mueve la toma que está en las dos
+ * (`TravelingShot`); el resto se funde. Mientras dura, la página ya responde.
+ * Con «Atrás» la mueve `ReturnTrip`, con el mismo ritmo.
+ */
+:root {
+  --travel-ms: 550;
+  --travel-ease: cubic-bezier(0.5, 0, 0.1, 1);
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+::view-transition-group(.travel) {
+  animation-duration: calc(var(--travel-ms) * 1ms);
+  animation-timing-function: var(--travel-ease);
+}
+
+::view-transition-group(menu) {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Títulos: condensados, como el grabado de una placa. */
+@utility title {
+  font-stretch: 85%;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+/* Medidas, precios y especificaciones. */
+@utility data {
+  font-stretch: 92%;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Ancho y márgenes de página. */
+@utility page {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 0.6rem + 2.6vw, 3rem);
+}
+
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
