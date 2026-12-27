@@ -1,0 +1,135 @@
+/*
+ * Hasta cuatro monitores a la misma escala. `--mm` es lo que mide un milímetro
+ * en pantalla. Cada toma abarca el monitor más `--edge` por lado: la cota y los
+ * textos se alinean con el monitor, y la fila sobresale esa medida para que el
+ * primero y el último caigan justo en los márgenes de página.
+ *
+ * Tres composiciones: todo apilado, imagen y texto lado a lado, y los cuatro en
+ * fila, donde los bloques de texto comparten filas y arrancan a la misma altura.
+ */
+
+/* Registrada para que el cambio de escala pueda tener transición. */
+@property --today-mm {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.scale {
+  margin-top: 0.75rem;
+  container-type: inline-size;
+}
+
+.row {
+  --mm: calc(100cqw / (var(--widest-mm) - 2 * var(--edge-mm)));
+  --edge: calc(var(--edge-mm) * var(--mm));
+  display: grid;
+  gap: 3.5rem;
+  margin-inline: calc(-1 * var(--edge));
+}
+
+.figure {
+  --inset: var(--edge);
+  width: calc(var(--frame) * var(--mm));
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.layer {
+  grid-area: 1 / 1;
+  width: calc(var(--frame) * var(--mm));
+  visibility: hidden;
+  opacity: 0;
+
+  &[data-active="true"] {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+.text {
+  font-weight: 450;
+
+  & > * {
+    margin-inline: var(--edge);
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 79.99rem) {
+  .row {
+    --mm: calc(50cqw / (var(--widest-mm) - 2 * var(--edge-mm)));
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: calc(var(--widest-mm) * var(--mm)) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 79.99rem) {
+  .empty {
+    display: none;
+  }
+}
+
+@media (min-width: 80rem) {
+  .scale {
+    margin-top: 1.5rem;
+  }
+
+  .row {
+    --mm: calc(100cqw / (var(--today-mm) + var(--models-mm) - 2 * var(--edge-mm)));
+    grid-template: repeat(5, auto) / repeat(4, max-content);
+    gap: 0;
+  }
+
+  .item {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(var(--frame) * var(--mm));
+  }
+
+  .text {
+    display: contents;
+  }
+
+  /* Mientras la columna se abre, su texto se parte en muchos renglones: queda afuera del alto de las filas. */
+  .today {
+    overflow: clip;
+
+    & .text {
+      display: block;
+      grid-row: 2 / -1;
+      contain: size;
+    }
+  }
+
+  .empty {
+    visibility: hidden;
+  }
+}
+
+/* «Configurar Feld 32 Reference» entra en un renglón de la columna más angosta. */
+@media (min-width: 40rem) {
+  .configure {
+    justify-self: start;
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    transition: --today-mm 250ms var(--ease-out);
+  }
+
+  .layer {
+    transition:
+      opacity 200ms,
+      visibility 200ms;
+  }
+}
