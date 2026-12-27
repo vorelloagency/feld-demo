@@ -1,0 +1,316 @@
+{
+  "bezel": {
+    "aluminiumMm": 1.2,
+    "maskMm": 6.8
+  },
+  "models": {
+    "feld-27": {
+      "activeWidthMm": 596.736,
+      "activeHeightMm": 335.664,
+      "widthMm": 612.736,
+      "heightMm": 351.664,
+      "depthMm": 28,
+      "ppi": 218,
+      "diagonalInches": 26.955257813447968,
+      "ports": [
+        {
+          "number": 1,
+          "kind": "usb-c",
+          "offsetMm": 17,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 3,
+          "kind": "displayport",
+          "offsetMm": 59,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 4,
+          "kind": "usb-c",
+          "offsetMm": 82,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 5,
+          "kind": "usb-c",
+          "offsetMm": 99,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 7,
+          "kind": "power",
+          "offsetMm": 146,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        }
+      ]
+    },
+    "feld-32-ref": {
+      "activeWidthMm": 697.344,
+      "activeHeightMm": 392.25600000000003,
+      "widthMm": 713.344,
+      "heightMm": 408.25600000000003,
+      "depthMm": 31,
+      "ppi": 224,
+      "diagonalInches": 31.499837959602,
+      "ports": [
+        {
+          "number": 1,
+          "kind": "usb-c",
+          "offsetMm": 17,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 2,
+          "kind": "usb-c",
+          "offsetMm": 36,
+          "models": [
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 3,
+          "kind": "displayport",
+          "offsetMm": 59,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 4,
+          "kind": "usb-c",
+          "offsetMm": 82,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 5,
+          "kind": "usb-c",
+          "offsetMm": 99,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 6,
+          "kind": "audio",
+          "offsetMm": 115,
+          "models": [
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 7,
+          "kind": "power",
+          "offsetMm": 146,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        }
+      ]
+    },
+    "feld-38-wide": {
+      "activeWidthMm": 889.3439999999999,
+      "activeHeightMm": 375.192,
+      "widthMm": 905.3439999999999,
+      "heightMm": 391.192,
+      "depthMm": 33,
+      "ppi": 146,
+      "diagonalInches": 38.00185072389655,
+      "ports": [
+        {
+          "number": 1,
+          "kind": "usb-c",
+          "offsetMm": 17,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 2,
+          "kind": "usb-c",
+          "offsetMm": 36,
+          "models": [
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 3,
+          "kind": "displayport",
+          "offsetMm": 59,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 4,
+          "kind": "usb-c",
+          "offsetMm": 82,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 5,
+          "kind": "usb-c",
+          "offsetMm": 99,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 6,
+          "kind": "audio",
+          "offsetMm": 115,
+          "models": [
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        },
+        {
+          "number": 7,
+          "kind": "power",
+          "offsetMm": 146,
+          "models": [
+            "feld-27",
+            "feld-32-ref",
+            "feld-38-wide"
+          ]
+        }
+      ]
+    }
+  },
+  "mountField": {
+    "sizeMm": 150,
+    "cornerRadiusMm": 7,
+    "depthMm": 4,
+    "vesaPatternMm": 100
+  },
+  "portBay": {
+    "widthMm": 168,
+    "heightMm": 30,
+    "cornerRadiusMm": 5,
+    "depthMm": 9,
+    "centerXMm": 183,
+    "centerZMm": -60
+  },
+  "vent": {
+    "pitchMm": 5,
+    "holeDiameterMm": 2.6,
+    "rows": 9,
+    "topMarginMm": 24,
+    "sideMarginMm": 36
+  },
+  "stand": {
+    "base": {
+      "sizeMm": 216,
+      "thicknessMm": 8,
+      "cornerRadiusMm": 10
+    },
+    "column": {
+      "diameterMm": 36,
+      "behindChassisMm": 62,
+      "toBaseRearEdgeMm": 40
+    },
+    "fixedAxisHeightMm": 314,
+    "minAxisHeightMm": 264,
+    "travelMm": 120
+  },
+  "lightBar": {
+    "lengthMm": 460,
+    "sectionMm": {
+      "depth": 26,
+      "height": 14
+    },
+    "gapMm": 9,
+    "portNumber": 5
+  },
+  "hood": {
+    "depthMm": 130,
+    "thicknessMm": 3,
+    "gripMm": 12
+  },
+  "laptop": {
+    "widthMm": 312,
+    "depthMm": 221,
+    "thicknessMm": 11
+  },
+  "currentMonitors": {
+    "24-1080p": {
+      "activeWidthMm": 526.8848437025325,
+      "activeHeightMm": 296.3727245826745,
+      "widthMm": 544.8848437025325,
+      "heightMm": 327.3727245826745,
+      "chinMm": 22,
+      "ppi": 93
+    },
+    "27-1440p": {
+      "activeWidthMm": 597.7265033600158,
+      "activeHeightMm": 336.2211581400089,
+      "widthMm": 615.7265033600158,
+      "heightMm": 367.2211581400089,
+      "chinMm": 22,
+      "ppi": 109
+    },
+    "27-4k": {
+      "activeWidthMm": 597.7265033600158,
+      "activeHeightMm": 336.2211581400089,
+      "widthMm": 615.7265033600158,
+      "heightMm": 367.2211581400089,
+      "chinMm": 22,
+      "ppi": 163
+    },
+    "34-uwqhd": {
+      "activeWidthMm": 796.6200374970113,
+      "activeHeightMm": 333.46885290572567,
+      "widthMm": 814.6200374970113,
+      "heightMm": 364.46885290572567,
+      "chinMm": 22,
+      "ppi": 110
+    }
+  }
+}
