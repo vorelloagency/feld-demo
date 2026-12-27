@@ -1,0 +1,556 @@
+/*
+ * El día (actos 1 a 3). Una cámara fija mira la habitación; el scroll cambia la
+ * luz, se acerca a la carta de grises y la apaga.
+ *
+ * Todo cuelga de dos cajas que cubren la ventana: `room` (la habitación) y
+ * `chart` (la carta, renderizada aparte desde la misma cámara). `region` marca
+ * en `room` el rectángulo exacto que ocupa `chart`, y de ahí sale el
+ * acercamiento. Las fracciones vienen de los encuadres de `3d/render.py`.
+ */
+
+.scene {
+  position: relative;
+  --ratio: 1.6;
+  --core: 1; /* parte de la imagen que ocupa el encuadre 16:10 */
+  --shift: 0.1; /* lo que hay que correrse para centrar el monitor */
+  --monitor-x: 12.565%;
+  --region-x: 67.449%;
+  --region-y: 22.167%;
+  --region-w: 25.385%;
+  --region-h: 25.385%;
+
+  --chart-ratio: 1.6;
+  --sample: 7.57%;
+  --ax: 38.077%;
+  --ay: 56.359%;
+  --bx: 69.871%;
+  --by: 43.641%;
+  --board-x: 15.962%;
+  --board-bottom: 79.025%;
+}
+
+/* Ventanas muy anchas: la misma toma con más pared a los costados. */
+@media (min-aspect-ratio: 19/10) {
+  .scene {
+    --ratio: 2.37556;
+    --core: 0.673528;
+    --shift: 0;
+    --region-x: 57.609%;
+
+    --chart-ratio: 2.37556;
+    --sample: 5.099%;
+    --ax: 41.97%;
+    --bx: 63.384%;
+    --board-x: 27.074%;
+  }
+}
+
+/* Celulares y tabletas de pie: toma vertical, con la pared libre arriba. */
+@media (max-aspect-ratio: 1/1) {
+  .scene {
+    --ratio: 0.68;
+    --shift: 0.143;
+    --monitor-x: 5.744%;
+    --region-x: 73.946%;
+    --region-y: 50.266%;
+    --region-w: 13.445%;
+    --region-h: 19.81%;
+
+    --chart-ratio: 0.461538;
+    --sample: 15.613%;
+    --ax: 17.214%;
+    --ay: 53.783%;
+    --bx: 82.789%;
+    --by: 46.217%;
+    --board-x: 0%;
+    --board-bottom: 67.269%;
+  }
+}
+
+.stage {
+  --tall: 100svh; /* el alto de la ventana */
+  position: relative;
+  height: var(--tall);
+  overflow: clip;
+  container-type: size;
+  /* Hasta que llega la foto, el título se lee sobre el fondo de la página. */
+  background: var(--color-light);
+}
+
+.room,
+.chart {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: var(--w);
+  height: var(--h);
+  transform-origin: 0 0;
+}
+
+.room {
+  --w: max(100cqw, var(--tall) * var(--ratio));
+  --h: calc(var(--w) / var(--ratio));
+  --left: calc((100cqw - var(--w)) / 2 + min(var(--w) * var(--shift), (var(--w) - 100cqw) / 2));
+  --top: calc((var(--tall) - var(--h)) * 0.3);
+  --unit: calc(var(--w) * var(--core));
+}
+
+.chart {
+  --w: max(100cqw, var(--tall) * var(--chart-ratio));
+  --h: calc(var(--w) / var(--chart-ratio));
+  --left: calc((100cqw - var(--w)) / 2);
+  --top: calc((var(--tall) - var(--h)) * 0.3);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.region {
+  position: absolute;
+  left: var(--region-x);
+  top: var(--region-y);
+  width: var(--region-w);
+  height: var(--region-h);
+}
+
+/* El encuadre 16:10 dentro de la imagen: ahí van el título, su máscara y el reloj. */
+.frame {
+  position: absolute;
+  top: 0;
+  left: calc((var(--w) - var(--unit)) / 2);
+  width: var(--unit);
+  height: 100%;
+  transition: color 0.25s; /* como el menú, que cambia a la vez */
+}
+
+.title {
+  position: absolute;
+  left: var(--monitor-x);
+  bottom: calc(78.08% + var(--unit) * 0.014);
+  font-size: calc(var(--unit) * 0.0393);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .frame {
+    --title-left: calc(clamp(1.25rem, 5.2cqw, 3rem) - var(--left));
+    --title-top: calc(max(5.25rem, 100svh * 0.105) - var(--top));
+    --title-line: calc(min(15.6cqw, 9svh) * 0.99);
+  }
+
+  .title {
+    left: var(--title-left);
+    top: var(--title-top);
+    bottom: auto;
+    font-size: min(15.6cqw, 9svh);
+    line-height: var(--title-line);
+    white-space: normal;
+  }
+
+  .phrase {
+    display: block;
+    max-width: 6em;
+  }
+}
+
+/* Copia en negro, visible solo donde a la tarde queda sol. */
+.sun {
+  position: absolute;
+  inset: 0;
+  color: var(--color-black);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+  mask: var(--sun-landscape) 0 0 / 100% 100% no-repeat;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .sun {
+    mask-image: var(--sun-portrait);
+  }
+}
+
+.scene[data-ink="split"] .frame,
+.scene[data-ink="light"] .frame {
+  color: var(--color-white);
+}
+
+.scene[data-ink="split"] .sun {
+  opacity: 1;
+  visibility: visible;
+}
+
+/*
+ * La hora y el gris, al lado del título y alineados con la carta. Van sobre la pared:
+ * ahí la tinta del título se lee a toda hora, y sobre la mesa no.
+ */
+.reading {
+  position: absolute;
+  left: min(71.5%, 100cqw - var(--left) - (var(--w) - var(--unit)) / 2 - 10.5rem);
+  /* Su último renglón apoya en la misma línea que el título. */
+  bottom: calc(78.08% + var(--unit) * 0.0189 - 0.325em);
+  flex-direction: column;
+  font-size: clamp(0.875rem, 1.1cqw, 1rem);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Al costado no entran: van arriba. */
+@media (max-aspect-ratio: 27/20) {
+  .reading {
+    left: var(--monitor-x);
+    bottom: calc(78.08% + var(--unit) * 0.06);
+    flex-direction: row;
+    gap: 2rem;
+  }
+}
+
+/* De pie, debajo de los tres renglones del título. */
+@media (max-aspect-ratio: 1/1) {
+  .reading {
+    left: var(--title-left);
+    top: calc(var(--title-top) + var(--title-line) * 3 + 1rem);
+    bottom: auto;
+    gap: min(2rem, 8cqw);
+    font-size: min(0.9375rem, 3.9cqw);
+  }
+}
+
+/* Las dos muestras son color CSS puro, apoyado sobre los cuadrados del render. */
+.sample {
+  --side: calc(var(--sample) * 0.985);
+  position: absolute;
+  width: var(--side);
+  aspect-ratio: 1;
+  /* Centradas con margen y no con `translate`, que GSAP usa para moverlas. */
+  margin: calc(var(--side) / -2) 0 0 calc(var(--side) / -2);
+  background: var(--color-gray);
+}
+
+.sampleA {
+  left: var(--ax);
+  top: var(--ay);
+}
+
+.sampleB {
+  left: var(--bx);
+  top: var(--by);
+}
+
+.letter {
+  position: absolute;
+  left: 0.5em;
+  top: 0.3em;
+  font-size: max(15px, 1.1cqw);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.question {
+  position: absolute;
+  left: max(var(--board-x), 1.25rem - var(--left));
+  top: calc(var(--board-bottom) + var(--tall) * 0.03);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Lo que ocupa la carta, sin la pared: hasta ahí llega la lupa. */
+.board {
+  position: absolute;
+  inset: calc(100% - var(--board-bottom)) var(--board-x);
+  pointer-events: none;
+}
+
+/*
+ * La lupa va centrada en el punto que mide. Aísla el color de lo que lo rodea: el aro es
+ * igual en toda la carta, y así A y B se ven iguales.
+ */
+.lens {
+  --size: clamp(6rem, 16svh, 9rem);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--size);
+  margin: calc(var(--size) / -2);
+  opacity: 0;
+  scale: 0.7;
+  transition:
+    opacity 0.12s,
+    scale 0.12s var(--ease-out),
+    translate 0.25s var(--ease-out);
+
+  & canvas {
+    width: 100%;
+    aspect-ratio: 1;
+    border: 0.375rem solid var(--color-white);
+    border-radius: 50%;
+    background: var(--color-black);
+    box-shadow: 0 0 0 1px var(--color-black);
+  }
+
+  /* El punto que se mide. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--size) / 2 - 0.3125rem);
+    border: 1px solid var(--color-black);
+    box-shadow: inset 0 0 0 1px var(--color-white);
+  }
+
+  & span {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--size) - 1rem);
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-control);
+    background: var(--color-black);
+    color: var(--color-white);
+    font-size: 1rem;
+    line-height: 1.25;
+    translate: -50%;
+  }
+}
+
+.chart[data-measuring],
+.stillChart[data-measuring] {
+  /* Con el dedo, de costado se mide y hacia arriba o abajo se recorre la página. */
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+
+  & .lens {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* Pegada a la mano: hace de puntero y no se demora. */
+  &[data-following] {
+    &,
+    & .sample {
+      cursor: none;
+    }
+
+    & .lens {
+      transition-property: opacity, scale;
+    }
+  }
+}
+
+.readings {
+  column-gap: 1.5rem;
+}
+
+/* De pie no entran al lado del botón: siempre abajo, para que no salten al medir. */
+@media (max-aspect-ratio: 1/1) {
+  .readings {
+    flex-basis: 100%;
+  }
+}
+
+@media (scripting: none) {
+  .measure {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens {
+    transition: none;
+  }
+}
+
+.answer {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  height: 100svh;
+  align-content: center;
+  justify-content: center;
+  justify-items: start;
+  padding: 5rem clamp(1.25rem, 5.2cqw, 3rem) 2.5rem;
+  color: var(--color-white);
+}
+
+/* Donde se juntan las dos muestras. */
+.joined {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: clamp(15rem, 30cqw, 27rem);
+  aspect-ratio: 2;
+}
+
+.half {
+  flex: 1;
+  background: var(--color-gray);
+}
+
+.flood {
+  position: absolute;
+  inset: 0;
+  background: var(--color-gray);
+}
+
+.lesson {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 62rem;
+  margin-top: clamp(1.25rem, 4svh, 2.5rem);
+}
+
+/* Celular acostado: hay poco alto. Las muestras van al costado de la respuesta. */
+@media (min-aspect-ratio: 1/1) and (max-height: 30rem) {
+  .question {
+    top: calc(var(--board-bottom) + var(--tall) * 0.02);
+
+    & h2 {
+      font-size: clamp(1.25rem, 2.9cqw, 1.5rem);
+    }
+
+    & .measure {
+      margin-top: 0;
+      line-height: 1.3;
+    }
+  }
+
+  .answer {
+    grid-template-columns: auto minmax(0, 34rem);
+    align-items: center;
+    column-gap: clamp(1.5rem, 5cqw, 3rem);
+    padding-block: 1rem;
+
+    & .joined {
+      width: clamp(9rem, 24cqw, 14rem);
+    }
+
+    & .lesson {
+      margin-top: 0;
+    }
+
+    & h2 {
+      font-size: 1.75rem;
+    }
+  }
+}
+
+/* --- Versión estática: sin movimiento o sin JavaScript --- */
+
+.chart,
+.answer,
+.reading,
+.layer + .layer {
+  display: none;
+}
+
+.hours {
+  display: grid;
+  gap: 2px;
+  background: var(--color-black);
+  color: var(--color-white);
+
+  & p {
+    padding: 0.75rem 1.25rem 1.5rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .hours {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.stillChart {
+  --sample: 7.57%;
+  --ax: 38.077%;
+  --ay: 56.359%;
+  --bx: 69.871%;
+  --by: 43.641%;
+  --board-x: 15.962%;
+  --board-bottom: 79.025%;
+
+  position: relative;
+  container-type: inline-size;
+  margin-top: 2rem;
+}
+
+.stillAnswer {
+  container-type: inline-size;
+  padding: clamp(4rem, 12vw, 9rem) clamp(1.25rem, 5vw, 3rem);
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+/* --- Versión con movimiento --- */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .scene {
+    z-index: 1;
+    height: calc((var(--length) + 100) * 1lvh);
+  }
+
+  .stage {
+    --tall: 100lvh;
+    position: sticky;
+    top: 0;
+    height: calc(var(--tall) + var(--under-bar));
+    margin-bottom: calc(var(--under-bar) * -1);
+  }
+
+  /* El piso de la habitación sigue debajo de la barra. */
+  .layer::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% - 1px) 0 auto;
+    height: var(--under-bar);
+    background: var(--floor);
+  }
+
+  .still {
+    display: none;
+  }
+
+  .answer {
+    display: grid;
+  }
+
+  .reading {
+    display: flex;
+  }
+
+  .chart,
+  .layer + .layer {
+    display: block;
+  }
+
+  /* Lo que el scroll va mostrando está oculto desde el primer pintado. */
+  .chart,
+  .reading,
+  .question,
+  .board,
+  .lesson,
+  .flood,
+  .layer + .layer {
+    opacity: 0;
+  }
+
+  /* Solo se mide mientras se ve la pregunta. `.answer` cubre la ventana también antes de verse. */
+  .chart,
+  .answer {
+    pointer-events: none;
+  }
+
+  .layer,
+  .room,
+  .chart,
+  .sample {
+    will-change: transform, opacity;
+  }
+}
