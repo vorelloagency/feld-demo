@@ -1,0 +1,18 @@
+node_modules/
+
+# Skills de terceros: se instalan desde skills-lock.json
+.agents/
+
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.env*
+
+# Notas internas: guía de diseño y fuentes de los datos
+/docs/
+
+# Renders sin exportar: se regeneran con 3d/batch.py
+3d/out/
+3d/__pycache__/
