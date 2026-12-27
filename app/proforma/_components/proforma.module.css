@@ -1,0 +1,110 @@
+/* La misma composición que el configurador: a la izquierda, sobre el fondo de la página; a la derecha, el panel blanco. */
+
+.page {
+  --edge: clamp(1.25rem, 0.6rem + 2.6vw, 3rem); /* el margen de `page` */
+  padding-top: 4rem; /* lo que ocupa el encabezado del sitio */
+}
+
+.panel {
+  container-type: inline-size;
+  padding: 2rem var(--edge) 2.5rem;
+  background: var(--color-white);
+}
+
+.content {
+  max-width: 34rem;
+}
+
+.fields {
+  display: grid;
+  gap: 1.25rem 1rem;
+  margin-top: 1rem;
+}
+
+@container (min-width: 26rem) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.preview {
+  padding: 1.25rem var(--edge) 3.5rem;
+}
+
+.paper {
+  container-type: inline-size;
+  max-width: 210mm;
+  margin-inline: auto;
+}
+
+.back {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-weight: 450;
+}
+
+@media (min-width: 64rem) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(27rem, 1fr);
+    min-height: 100svh;
+    padding-top: 0;
+  }
+
+  .panel,
+  .preview {
+    grid-row: 1;
+    padding-block: 5rem;
+  }
+
+  .panel {
+    grid-column: 2;
+  }
+
+  .preview {
+    grid-column: 1;
+  }
+}
+
+/* Acompaña mientras se recorre la hoja, solo donde el formulario entra entero aun con sus errores. */
+@media (min-width: 64rem) and (min-height: 58rem) {
+  @container (min-width: 26rem) {
+    .content {
+      position: sticky;
+      top: 5rem;
+    }
+  }
+}
+
+@page {
+  size: A4;
+  margin: 20mm;
+}
+
+@media print {
+  /* Queda solo la hoja: sin el fondo de la página y sin su alto mínimo. */
+  :global(html):has(.page) {
+    background: none;
+  }
+
+  :global(body):has(.page) {
+    min-height: 0;
+  }
+
+  .page,
+  .preview,
+  .paper {
+    display: block;
+    container-type: normal;
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .panel,
+  .back {
+    display: none;
+  }
+}

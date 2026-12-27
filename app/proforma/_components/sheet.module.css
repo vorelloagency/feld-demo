@@ -1,0 +1,196 @@
+/*
+ * La hoja. Los tamaños van en `em`: en pantalla parten de 16 px y en papel, de
+ * 9,5 pt, como el PDF. Las reglas de base son las de una hoja ancha y valen
+ * también al imprimir; más abajo, cómo se reacomoda en un celular.
+ */
+
+.sheet {
+  --middle: 42%; /* donde empieza la segunda columna: los datos, el comprador y los totales */
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 210 / 297;
+  padding: 9.5cqw; /* los 20 mm de margen, a la escala de la hoja */
+  background: var(--color-white);
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  font-size: 0.9375em;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: calc(var(--middle) - 1.5em) minmax(0, 1fr);
+  gap: 1.5em;
+  align-items: baseline;
+}
+
+.title {
+  font-size: 3.6cqw;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1em;
+}
+
+.parties {
+  margin-top: 2.25em;
+}
+
+.table {
+  width: 100%;
+  margin-top: 2.5em;
+  table-layout: fixed;
+
+  & th,
+  & td {
+    font-weight: 400;
+    text-align: right;
+    vertical-align: top;
+  }
+
+  & th:first-child {
+    width: 47.5%; /* «Peana regulable con giro a vertical» entra en un renglón */
+    padding-right: 1em;
+    text-align: left;
+  }
+
+  & th:nth-child(2) {
+    width: 12.5%;
+  }
+
+  & th:nth-child(4) {
+    width: 19%;
+  }
+
+  & thead tr {
+    border-bottom: 1px solid;
+  }
+
+  & thead th {
+    padding-bottom: 0.5em;
+  }
+
+  & tbody tr {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  & tbody th,
+  & tbody td {
+    padding-block: 0.9em;
+  }
+}
+
+.totals {
+  margin: 1em 0 2.5em var(--middle);
+
+  & > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding-block: 0.2em;
+  }
+
+  & > div:last-child {
+    margin-top: 0.5em;
+    padding-top: 0.6em;
+    border-top: 1px solid;
+    font-size: 1.15em;
+    font-weight: 600;
+  }
+}
+
+/* Al pie de la hoja, como en el PDF. */
+.notes {
+  margin-top: auto;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--color-line);
+}
+
+@container (max-width: 39.99rem) {
+  .sheet {
+    --middle: 0px;
+    padding: clamp(1.25rem, 6cqw, 2.5rem);
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .title {
+    font-size: 1.5em;
+  }
+
+  /* La descripción arriba, a todo el ancho; debajo, cantidad, precio e importe con su rótulo. */
+  .table {
+    display: block;
+
+    & thead,
+    & tbody {
+      display: block;
+    }
+
+    & tr {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    & tbody tr {
+      row-gap: 0.4em;
+      padding-block: 0.9em;
+    }
+
+    & tbody th,
+    & tbody td {
+      padding: 0;
+    }
+
+    & th:nth-child(n) {
+      width: auto;
+    }
+
+    & th:first-child {
+      grid-column: 1 / -1;
+    }
+
+    & :is(th, td):nth-child(2) {
+      text-align: left;
+    }
+  }
+}
+
+@media print {
+  .sheet {
+    --middle: 50.5%;
+    display: block;
+    aspect-ratio: auto;
+    padding: 0;
+    background: none;
+    font-size: 9.5pt;
+  }
+
+  .title {
+    font-size: 20pt;
+  }
+
+  /* Con los datos a medias, el documento sale sin comprador. */
+  .pending {
+    display: none;
+  }
+
+  .table :is(thead, tr),
+  .totals,
+  .notes {
+    break-inside: avoid;
+  }
+
+  .totals {
+    break-before: avoid;
+  }
+}
