@@ -1,0 +1,58 @@
+/*
+ * Los tres modelos a la misma escala. Cada toma abarca el ancho del monitor más
+ * 40 mm por lado (`--frame`, en milímetros), así que alcanza con repartir el
+ * espacio en proporción a esas medidas. Esos 40 mm salen por el margen: lo que
+ * se alinea con el texto es el borde del monitor.
+ */
+
+.models {
+  --margin-mm: 40;
+  --visible: calc(var(--widest) - 2 * var(--margin-mm));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.5rem;
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.product {
+  --inset: calc(var(--margin-mm) / var(--frame) * 100%);
+  width: calc(var(--frame) / var(--visible) * 100%);
+  margin-left: calc(var(--margin-mm) / var(--visible) * -100%);
+}
+
+.text {
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .model {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: end;
+    gap: 2.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .models {
+    --visible: calc(var(--total) - 2 * var(--margin-mm));
+    display: flex;
+    gap: 0;
+    width: calc(var(--total) / var(--visible) * 100%);
+    margin-left: calc(var(--margin-mm) / var(--visible) * -100%);
+  }
+
+  .model {
+    flex: var(--frame) 0 0;
+    min-width: 0;
+  }
+
+  .product {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .text {
+    padding-inline: calc(var(--margin-mm) / var(--frame) * 100%);
+  }
+}
