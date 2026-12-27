@@ -1,0 +1,118 @@
+/*
+ * El producto sobre el fondo de la página. `--mm` es lo que mide un milímetro en
+ * pantalla, igual para los tres modelos: al pasar de 27 a 38 pulgadas, el monitor
+ * crece. La mesa queda en la misma línea en todas las tomas, de frente y de atrás.
+ */
+
+.stage {
+  --controls: 3.75rem; /* el lugar de los botones de vista */
+  position: relative;
+  height: var(--stage-height);
+  overflow: clip;
+  background: var(--color-light);
+}
+
+.stack,
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.stack {
+  isolation: isolate;
+}
+
+/* Una capa sube lo mismo que baja la otra, y se suman: el producto no se trasluce en el medio. */
+.layer {
+  opacity: 0;
+  mix-blend-mode: plus-lighter;
+
+  &[data-shown="true"] {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer {
+    transition: opacity var(--fade) ease-in-out;
+  }
+}
+
+.product {
+  position: absolute;
+  inset: 0 0 var(--controls);
+  container-type: size;
+}
+
+.shot {
+  --mm: min(100cqw / 1040, 100cqh / 700);
+  position: absolute;
+  bottom: calc(50cqh + (var(--from) - 265) * var(--mm));
+  left: 50%;
+  width: calc(var(--frame) * var(--mm));
+  translate: -50%;
+}
+
+.closeUp {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(100cqw, 165cqh);
+}
+
+.caption {
+  position: absolute;
+  top: 0.75rem;
+  left: var(--gutter);
+  font-size: var(--text-small);
+  font-weight: 450;
+  text-wrap: balance;
+}
+
+.views {
+  position: absolute;
+  bottom: 0.625rem;
+  left: var(--gutter);
+  --segment-bg: var(--color-light);
+
+  /* Los cuatro van en un renglón, también con 280 px de lugar. */
+  & label {
+    padding-inline: 0.8125rem;
+
+    @media (max-width: 23.4rem) {
+      padding-inline: 0.5rem;
+      font-size: var(--text-small);
+    }
+  }
+}
+
+@media (min-width: 64rem) {
+  .stage {
+    --controls: 6rem;
+  }
+
+  .product {
+    top: 4rem; /* el encabezado del sitio */
+  }
+
+  .caption {
+    top: 6rem;
+    max-width: 18em;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  .views {
+    bottom: 1.75rem;
+
+    & label {
+      padding-inline: 1rem;
+    }
+  }
+}

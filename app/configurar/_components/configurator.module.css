@@ -1,0 +1,83 @@
+/*
+ * El producto queda a la vista mientras se eligen las opciones: arriba en el
+ * celular, a la izquierda en escritorio. El precio y el botón son lo último del
+ * panel: hasta llegar ahí acompañan pegados al borde de abajo.
+ */
+
+.layout {
+  --stage-height: clamp(15rem, 40svh, 21rem);
+  --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3rem); /* el margen de `page` */
+  padding-top: 4rem; /* el encabezado del sitio */
+}
+
+.panel {
+  background: var(--color-white);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.25rem;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 2rem var(--gutter) 2.5rem;
+}
+
+.bar {
+  position: sticky;
+  bottom: -1px; /* con zoom fraccionario, a 0 asoma un hilo de lo que pasa por detrás */
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap; /* a 320 px el botón baja; con más ancho entran los dos */
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-white);
+
+  & > p {
+    flex: 1 1 7.5rem;
+  }
+}
+
+@media (max-width: 63.99rem) and (min-height: 30rem) {
+  .layout > :first-child {
+    position: sticky;
+    top: -1px;
+    z-index: 1;
+  }
+
+  /* Al saltar a una sección o recorrer con Tab, nada queda detrás del producto ni de la barra. */
+  .content :is([id], input, button, select, a) {
+    scroll-margin-block: calc(var(--stage-height) - 4rem) 6rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    --stage-height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(27rem, 1fr);
+    align-items: start;
+    padding-top: 0;
+  }
+
+  .layout > :first-child {
+    position: sticky;
+    top: 0;
+  }
+
+  .content {
+    gap: 4rem;
+    margin-inline: 0;
+    padding-block: 5.5rem 3.5rem;
+  }
+
+  .content :is(input, button, select, a) {
+    scroll-margin-bottom: 6.5rem;
+  }
+
+  .bar {
+    padding-block: 1rem;
+  }
+}
